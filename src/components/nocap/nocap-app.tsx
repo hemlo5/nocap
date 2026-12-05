@@ -2063,8 +2063,8 @@ export function NocapApp() {
         ) : (
           <div className="flex h-full flex-col items-center justify-center p-6 text-center">
             <MapPin className="h-8 w-8 text-zinc-300" />
-            <p className="mt-3 text-sm font-bold text-zinc-700">Select a place</p>
-            <p className="mt-1 text-xs text-zinc-500">Tap a dot on the map or pick one from the list to read and write local reviews.</p>
+            <p className="mt-3 text-sm font-bold text-zinc-700">Pick a spot</p>
+            <p className="mt-1 text-xs text-zinc-500">Tap any dot on the map to read the drama or drop a rant.</p>
             {locateState === "located" && (
               <button type="button" onClick={enterPinMode} className="mt-4 flex items-center gap-2 rounded-full border border-dashed border-amber-400 bg-amber-50 px-4 py-2 text-xs font-semibold text-amber-700 hover:bg-amber-100">
                 <Pin className="h-3.5 w-3.5" /> Pin a new place
@@ -2154,8 +2154,8 @@ function PlacePanel({ place, detail, signedIn, configured, onSignIn, onPublish, 
         </div>
         <p className="mt-3 text-xs font-medium text-zinc-600">
           {totalCount
-            ? `${reviews.length} ${reviews.length === 1 ? "review/note" : "reviews/notes"}${personNotes.length ? ` · ${personNotes.length} ${personNotes.length === 1 ? "person noted" : "people noted"}` : ""}`
-            : "Be the first local to share a review, note, or person spotlight."}
+            ? `${reviews.length} ${reviews.length === 1 ? "rant" : "rants"}${personNotes.length ? ` · ${personNotes.length} exposed` : ""}`
+            : "be the first to spill the tea or expose someone here."}
         </p>
 
         {/* Tab filters */}
@@ -2178,7 +2178,7 @@ function PlacePanel({ place, detail, signedIn, configured, onSignIn, onPublish, 
               activeTab === "reviews" ? "bg-zinc-950 text-white" : "bg-zinc-100 text-zinc-600 hover:bg-zinc-200"
             )}
           >
-            Reviews & Notes ({reviews.length})
+            Tea &amp; Rants ({reviews.length})
           </button>
           <button
             type="button"
@@ -2188,13 +2188,13 @@ function PlacePanel({ place, detail, signedIn, configured, onSignIn, onPublish, 
               activeTab === "people" ? "bg-zinc-950 text-white" : "bg-zinc-100 text-zinc-600 hover:bg-zinc-200"
             )}
           >
-            People ({personNotes.length})
+            Exposed ({personNotes.length})
           </button>
         </div>
       </div>
 
       <div className="min-h-0 flex-1 overflow-y-auto p-4">
-        {/* Toggle between writing a review/note or noting a person */}
+        {/* Toggle between dropping a rant or exposing a person */}
         <div className="mb-3 flex items-center rounded-xl bg-zinc-100 p-1">
           <button
             type="button"
@@ -2205,7 +2205,7 @@ function PlacePanel({ place, detail, signedIn, configured, onSignIn, onPublish, 
             )}
           >
             <Pencil className="h-3.5 w-3.5" />
-            <span>Review / Note</span>
+            <span>Drop a Rant</span>
           </button>
           <button
             type="button"
@@ -2216,7 +2216,7 @@ function PlacePanel({ place, detail, signedIn, configured, onSignIn, onPublish, 
             )}
           >
             <Pencil className="h-3.5 w-3.5" />
-            <span>Note a Person</span>
+            <span>Expose Someone</span>
           </button>
         </div>
 
@@ -2255,9 +2255,9 @@ function PlacePanel({ place, detail, signedIn, configured, onSignIn, onPublish, 
               ) : (
                 <div className="rounded-md border border-dashed border-zinc-300 bg-zinc-50 p-5 text-center">
                   <CircleUserRound className="mx-auto h-5 w-5 text-zinc-400" />
-                  <h2 className="mt-2 text-sm font-bold text-zinc-900">No people noted here yet.</h2>
+                  <h2 className="mt-2 text-sm font-bold text-zinc-900">nobody exposed here yet.</h2>
                   <p className="mt-1 text-xs text-zinc-500">
-                    Know a chef, barista, or iconic character here? Click &ldquo;Note a Person&rdquo; above!
+                    got beef with someone or wanna shoutout an iconic face? tap &ldquo;Expose Someone&rdquo; above!
                   </p>
                 </div>
               )
@@ -2349,8 +2349,8 @@ function UserPlacePanel({ place, detail, signedIn, configured, onSignIn, onPubli
         </div>
         <p className="mt-3 text-xs font-medium text-zinc-600">
           {totalCount
-            ? `${reviews.length} ${reviews.length === 1 ? "review/note" : "reviews/notes"}${personNotes.length ? ` · ${personNotes.length} ${personNotes.length === 1 ? "person noted" : "people noted"}` : ""}`
-            : "Be the first to review this spot or note someone here."}
+            ? `${reviews.length} ${reviews.length === 1 ? "rant" : "rants"}${personNotes.length ? ` · ${personNotes.length} exposed` : ""}`
+            : "be the first to spill the tea or expose someone here."}
         </p>
 
         {/* Tab filters */}
@@ -2373,7 +2373,7 @@ function UserPlacePanel({ place, detail, signedIn, configured, onSignIn, onPubli
               activeTab === "reviews" ? "bg-zinc-950 text-white" : "bg-zinc-100 text-zinc-600 hover:bg-zinc-200"
             )}
           >
-            Reviews & Notes ({reviews.length})
+            Tea &amp; Rants ({reviews.length})
           </button>
           <button
             type="button"
@@ -2383,13 +2383,13 @@ function UserPlacePanel({ place, detail, signedIn, configured, onSignIn, onPubli
               activeTab === "people" ? "bg-zinc-950 text-white" : "bg-zinc-100 text-zinc-600 hover:bg-zinc-200"
             )}
           >
-            People ({personNotes.length})
+            Exposed ({personNotes.length})
           </button>
         </div>
       </div>
 
       <div className="min-h-0 flex-1 overflow-y-auto p-4">
-        {/* Toggle between writing a review/note or noting a person */}
+        {/* Toggle between dropping a rant or exposing a person */}
         <div className="mb-3 flex items-center rounded-xl bg-zinc-100 p-1">
           <button
             type="button"
@@ -2400,7 +2400,7 @@ function UserPlacePanel({ place, detail, signedIn, configured, onSignIn, onPubli
             )}
           >
             <Pencil className="h-3.5 w-3.5" />
-            <span>Review / Note</span>
+            <span>Drop a Rant</span>
           </button>
           <button
             type="button"
@@ -2411,7 +2411,7 @@ function UserPlacePanel({ place, detail, signedIn, configured, onSignIn, onPubli
             )}
           >
             <Pencil className="h-3.5 w-3.5" />
-            <span>Note a Person</span>
+            <span>Expose Someone</span>
           </button>
         </div>
 
@@ -2450,9 +2450,9 @@ function UserPlacePanel({ place, detail, signedIn, configured, onSignIn, onPubli
               ) : (
                 <div className="rounded-md border border-dashed border-zinc-300 bg-zinc-50 p-5 text-center">
                   <CircleUserRound className="mx-auto h-5 w-5 text-zinc-400" />
-                  <h2 className="mt-2 text-sm font-bold text-zinc-900">No people noted here yet.</h2>
+                  <h2 className="mt-2 text-sm font-bold text-zinc-900">nobody exposed here yet.</h2>
                   <p className="mt-1 text-xs text-zinc-500">
-                    Know a friendly face or person here? Click &ldquo;Note a Person&rdquo; above!
+                    got beef with someone or wanna hype someone up? tap &ldquo;Expose Someone&rdquo; above!
                   </p>
                 </div>
               )
@@ -2607,7 +2607,7 @@ function ReviewComposer({ configured, signedIn, onSignIn, onPublish, defaultExpa
             </div>
             <div className="min-w-0">
               <div className="flex items-center gap-1.5 flex-wrap">
-                <span className="text-xs font-bold text-zinc-900 group-hover:text-black">Share your take</span>
+                <span className="text-xs font-bold text-zinc-900 group-hover:text-black">Spill the tea / Rant</span>
                 {ENABLE_PAID_CRAZY_TEA && (
                   <span className="inline-flex items-center gap-1 rounded-full bg-orange-100/90 border border-orange-200/60 px-2 py-0.5 text-[10px] font-black text-orange-700">
                     ☕ Spill Crazy Tea
@@ -2618,13 +2618,13 @@ function ReviewComposer({ configured, signedIn, onSignIn, onPublish, defaultExpa
                 {signedIn
                   ? ENABLE_PAID_CRAZY_TEA
                     ? "Drop a review or pin tea to the top (₹49)"
-                    : "Drop a review or note with optional photo"
-                  : "Sign in with Google to write"}
+                    : "rant, expose or drop unfiltered tea"
+                  : "Sign in with Google to spill"}
               </p>
             </div>
           </div>
           <span className="shrink-0 rounded-lg bg-zinc-950 text-white group-hover:bg-zinc-800 px-3 py-1.5 text-xs font-bold transition-colors">
-            {signedIn ? "Write Note" : "Sign In"}
+            {signedIn ? "Drop Rant" : "Sign In"}
           </span>
         </button>
       </div>
@@ -2636,9 +2636,9 @@ function ReviewComposer({ configured, signedIn, onSignIn, onPublish, defaultExpa
     <form onSubmit={submit} className="mb-4 rounded-xl border border-zinc-200 bg-zinc-50/90 p-3.5 shadow-2xs">
       <div className="flex items-center justify-between">
         <div className="flex items-center gap-2">
-          <span className="text-xs font-bold text-zinc-900">Share your take</span>
+          <span className="text-xs font-bold text-zinc-900">Spill the tea</span>
           <span className="flex items-center gap-1 text-[10px] font-semibold text-zinc-500">
-            <Sparkles className="h-3 w-3 text-amber-500" />Real local experience
+            <Sparkles className="h-3 w-3 text-amber-500" />No filter fr
           </span>
         </div>
         <button
@@ -2686,7 +2686,7 @@ function ReviewComposer({ configured, signedIn, onSignIn, onPublish, defaultExpa
         minLength={8}
         maxLength={1200}
         autoFocus
-        placeholder={rating ? "What was it actually like?" : "Share a quick tip, note, or vibe about this place..."}
+        placeholder={rating ? "spill the real tea no filter..." : "drop a quick rant, tea or expose..."}
         className="mt-2.5 min-h-20 w-full resize-y rounded-lg border border-zinc-200 bg-white p-2.5 text-sm text-zinc-900 outline-none focus:border-zinc-500"
       />
 
@@ -2797,7 +2797,7 @@ function ReviewComposer({ configured, signedIn, onSignIn, onPublish, defaultExpa
               </>
             )}
             <Send className="relative z-10 h-3.5 w-3.5" />
-            <span className="relative z-10">{ENABLE_PAID_CRAZY_TEA && makeLegit ? "Spill Tea (₹49)" : "Publish"}</span>
+            <span className="relative z-10">{ENABLE_PAID_CRAZY_TEA && makeLegit ? "Spill Tea (₹49)" : "Drop Rant"}</span>
           </button>
         </div>
       </div>
@@ -2899,14 +2899,14 @@ function PersonNoteComposer({
               <Pencil className="h-4 w-4" />
             </div>
             <div className="min-w-0">
-              <span className="text-xs font-bold text-zinc-900 group-hover:text-black">Note someone here</span>
+              <span className="text-xs font-bold text-zinc-900 group-hover:text-black">Expose / Rant bout someone</span>
               <p className="text-[11px] text-zinc-500 truncate mt-0.5">
-                Spotlight a chef, friendly barista, guard, or local character
+                call out a strict guard, annoying cr, or shoutout someone real
               </p>
             </div>
           </div>
           <span className="shrink-0 rounded-lg bg-zinc-950 text-white group-hover:bg-zinc-800 px-3 py-1.5 text-xs font-bold transition-colors">
-            {signedIn ? "Note Person" : "Sign In"}
+            {signedIn ? "Expose" : "Sign In"}
           </span>
         </button>
       </div>
@@ -2917,7 +2917,7 @@ function PersonNoteComposer({
     <form onSubmit={submit} className="mb-4 rounded-xl border border-zinc-200 bg-zinc-50/90 p-3.5 shadow-2xs">
       <div className="flex items-center justify-between">
         <div className="flex items-center gap-2">
-          <span className="text-xs font-bold text-zinc-900">Spotlight a Person</span>
+          <span className="text-xs font-bold text-zinc-900">Expose / Rant bout Someone</span>
           <span className="inline-flex items-center gap-1 rounded-full bg-zinc-200/70 px-2 py-0.5 text-[10px] font-bold text-zinc-700">
             at {placeName}
           </span>
@@ -2938,7 +2938,7 @@ function PersonNoteComposer({
       {/* Field 1: Name & Role */}
       <div className="mt-3">
         <label className="block text-[11px] font-bold uppercase tracking-wider text-zinc-600">
-          Person&apos;s Name & Role <span className="text-red-500">*</span>
+          Who we talking bout? <span className="text-red-500">*</span>
         </label>
         <input
           type="text"
@@ -2946,7 +2946,7 @@ function PersonNoteComposer({
           onChange={(e) => setPersonName(e.target.value)}
           required
           maxLength={100}
-          placeholder="e.g. Anand (Head Waiter), Suresh the Dosa Master..."
+          placeholder="e.g. gate 2 uncle, chetan 2nd yr bba, dosa anna..."
           className="mt-1 w-full rounded-lg border border-zinc-200 bg-white px-2.5 py-1.5 text-xs text-zinc-900 outline-none focus:border-zinc-500"
         />
       </div>
@@ -2954,7 +2954,7 @@ function PersonNoteComposer({
       {/* Field 2: Description */}
       <div className="mt-2.5">
         <label className="block text-[11px] font-bold uppercase tracking-wider text-zinc-600">
-          Description & Story <span className="text-red-500">*</span>
+          Drop the tea / rant <span className="text-red-500">*</span>
         </label>
         <textarea
           value={description}
@@ -2962,7 +2962,7 @@ function PersonNoteComposer({
           required
           minLength={3}
           maxLength={1500}
-          placeholder="Why are they special? What do they do? Share helpful context, their vibe, or tips about them..."
+          placeholder="what did they do? spill why everyone's mad or why they goated..."
           className="mt-1 min-h-18 w-full resize-y rounded-lg border border-zinc-200 bg-white p-2.5 text-xs text-zinc-900 outline-none focus:border-zinc-500"
         />
       </div>
@@ -3038,7 +3038,7 @@ function PersonNoteComposer({
             className="inline-flex h-8 shrink-0 items-center gap-1.5 rounded-lg bg-zinc-950 px-4 text-xs font-bold text-white hover:bg-zinc-800 transition-all disabled:opacity-50"
           >
             <Send className="h-3.5 w-3.5" />
-            <span>Save Person Note</span>
+            <span>Drop Expose</span>
           </button>
         </div>
       </div>
@@ -3128,7 +3128,7 @@ function PersonNoteCard({
       <div className="flex items-start justify-between gap-2">
         <div className="flex items-center gap-2 min-w-0">
           <span className="inline-flex items-center rounded-full bg-zinc-950 px-2 py-0.5 text-[10px] font-black text-white">
-            Person Spotlight
+            Exposed / Lore
           </span>
           <span className="text-[10px] text-zinc-400">· {timeLabel(note.updatedAt, note.id)}</span>
         </div>
@@ -3391,9 +3391,9 @@ function SuggestedPlacePanel({
         {insideBengaluru ? (
           <>
             <div className="mb-3 rounded-xl border border-zinc-200 bg-zinc-50 p-3.5">
-              <p className="text-xs font-bold text-zinc-950">Write the first review</p>
+              <p className="text-xs font-bold text-zinc-950">Be first to spill the tea</p>
               <p className="mt-1 text-[11px] leading-4 text-zinc-600">
-                Publishing a review automatically turns{" "}
+                Dropping a rant turns{" "}
                 <span className="font-semibold text-zinc-900">{suggestion.title}</span> into a permanent NoCap dot.
               </p>
             </div>

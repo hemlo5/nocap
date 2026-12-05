@@ -650,7 +650,7 @@ export function PlacePageView({
                 className="inline-flex items-center gap-2 rounded-xl border border-zinc-200 bg-white px-5 py-3 text-xs font-bold text-zinc-900 shadow-2xs hover:bg-zinc-50 transition-all"
               >
                 <MessageSquare className="h-4 w-4 text-zinc-700" />
-                <span>Write an Honest Take</span>
+                <span>Spill the Tea / Rant</span>
               </button>
               <button
                 type="button"
@@ -658,7 +658,7 @@ export function PlacePageView({
                 className="inline-flex items-center gap-2 rounded-xl border border-zinc-200 bg-white px-4 py-3 text-xs font-bold text-zinc-700 shadow-2xs hover:bg-zinc-50 transition-all"
               >
                 <Sparkles className="h-4 w-4 text-amber-500" />
-                <span>Spot a Person</span>
+                <span>Expose / Rant bout Someone</span>
               </button>
             </div>
           </section>
@@ -703,7 +703,7 @@ export function PlacePageView({
                         : "bg-zinc-100 text-zinc-600 hover:bg-zinc-200"
                     )}
                   >
-                    Write Review
+                    Drop a Rant
                   </button>
                   <button
                     type="button"
@@ -715,7 +715,7 @@ export function PlacePageView({
                         : "bg-zinc-100 text-zinc-600 hover:bg-zinc-200"
                     )}
                   >
-                    Spot a Person
+                    Expose Someone
                   </button>
                 </div>
                 <button
@@ -765,17 +765,17 @@ export function PlacePageView({
 
                   <div>
                     <label className="block text-xs font-black uppercase tracking-wider text-zinc-700 mb-2">
-                      Your Unvarnished Take
+                      Spill the Raw Tea
                     </label>
                     <textarea
                       value={reviewBody}
                       onChange={(e) => setReviewBody(e.target.value)}
                       rows={4}
-                      placeholder={`Tell Bengaluru the real deal about ${place.name}. Food quality, wait times, vibe, price, parking, or what to avoid...`}
+                      placeholder={`tell blr the real scene at ${place.name}... strict guards, crowd, scams, mid food or full unfiltered rant`}
                       className="w-full rounded-2xl border border-zinc-200 bg-zinc-50 p-4 text-sm text-zinc-900 placeholder:text-zinc-400 focus:border-zinc-950 focus:bg-white focus:outline-hidden transition-all"
                     />
                     <p className="mt-1 text-[11px] text-zinc-400 font-medium">
-                      Minimum 8 characters. Keep it raw and respectful.
+                      min 8 chars. keep it unfiltered no cap
                     </p>
                   </div>
 
@@ -815,7 +815,7 @@ export function PlacePageView({
                         ) : (
                           <Camera className="h-4 w-4 text-zinc-500" />
                         )}
-                        <span>{reviewUploading ? "Compressing & uploading..." : "Add photo proof"}</span>
+                        <span>{reviewUploading ? "Compressing & uploading..." : "Drop receipt / photo"}</span>
                       </button>
                     )}
                   </div>
@@ -872,7 +872,7 @@ export function PlacePageView({
                         className="inline-flex items-center gap-2 rounded-xl bg-zinc-950 px-6 py-3 text-xs font-black text-white hover:bg-zinc-800 disabled:opacity-50 transition-all"
                       >
                         {reviewSubmitting ? <Loader2 className="h-4 w-4 animate-spin" /> : null}
-                        <span>{reviewSubmitting ? "Publishing..." : "Post Honest Take"}</span>
+                        <span>{reviewSubmitting ? "Dropping..." : "Send Rant"}</span>
                       </button>
                     )}
                   </div>
@@ -881,26 +881,26 @@ export function PlacePageView({
                 <form onSubmit={handlePersonSubmit} className="space-y-4">
                   <div>
                     <label className="block text-xs font-black uppercase tracking-wider text-zinc-700 mb-2">
-                      Person&apos;s Name & Title / Nickname
+                      Who we exposing? (Name / Nickname)
                     </label>
                     <input
                       type="text"
                       value={personName}
                       onChange={(e) => setPersonName(e.target.value)}
-                      placeholder="e.g. Ramesh Uncle (Security & Guide) or Sneha (Head Roaster)"
+                      placeholder="e.g. gate 2 security uncle, chetan 2nd yr bba, canteen anna"
                       className="w-full rounded-2xl border border-zinc-200 bg-zinc-50 p-3.5 text-sm text-zinc-900 placeholder:text-zinc-400 focus:border-zinc-950 focus:bg-white focus:outline-hidden transition-all"
                     />
                   </div>
 
                   <div>
                     <label className="block text-xs font-black uppercase tracking-wider text-zinc-700 mb-2">
-                      Why are they legendary here?
+                      Rant / Tea bout this person
                     </label>
                     <textarea
                       value={personDescription}
                       onChange={(e) => setPersonDescription(e.target.value)}
                       rows={3}
-                      placeholder="What makes them special? Their recommendations, friendly vibe, signature recipe, or daily presence..."
+                      placeholder="spill everything... what did they do why is everyone mad or why are they iconic here"
                       className="w-full rounded-2xl border border-zinc-200 bg-zinc-50 p-4 text-sm text-zinc-900 placeholder:text-zinc-400 focus:border-zinc-950 focus:bg-white focus:outline-hidden transition-all"
                     />
                   </div>
@@ -941,7 +941,7 @@ export function PlacePageView({
                         ) : (
                           <Camera className="h-4 w-4 text-zinc-500" />
                         )}
-                        <span>{personPhotoUploading ? "Uploading..." : "Add photo of them (Optional)"}</span>
+                        <span>{personPhotoUploading ? "Uploading..." : "Drop a pic (optional)"}</span>
                       </button>
                     )}
                   </div>
@@ -959,7 +959,7 @@ export function PlacePageView({
                       className="inline-flex items-center gap-2 rounded-xl bg-zinc-950 px-6 py-3 text-xs font-black text-white hover:bg-zinc-800 disabled:opacity-50 transition-all"
                     >
                       {personSubmitting ? <Loader2 className="h-4 w-4 animate-spin" /> : null}
-                      <span>{personSubmitting ? "Spotlighting..." : "Spot This Person"}</span>
+                      <span>{personSubmitting ? "Exposing..." : "Expose / Drop Tea"}</span>
                     </button>
                   </div>
                 </form>
@@ -1019,7 +1019,7 @@ export function PlacePageView({
                     : "bg-white text-zinc-600 border border-zinc-200 hover:bg-zinc-100"
                 )}
               >
-                People ({personNotes.length})
+                Exposed ({personNotes.length})
               </button>
             </div>
 
@@ -1029,7 +1029,7 @@ export function PlacePageView({
               className="hidden sm:inline-flex items-center gap-1.5 text-xs font-bold text-zinc-900 hover:underline shrink-0"
             >
               <MessageSquare className="h-3.5 w-3.5" />
-              <span>Leave a take</span>
+              <span>Drop a rant</span>
             </button>
           </div>
 
@@ -1039,13 +1039,13 @@ export function PlacePageView({
               <div className="flex items-center justify-between mb-4">
                 <div>
                   <h2 className="text-xl font-bold tracking-tight text-zinc-950 flex items-center gap-2">
-                    <span>Characters & Legends at {place.name}</span>
+                    <span>People Getting Exposed / Lore at {place.name}</span>
                     <span className="inline-flex items-center rounded-full bg-zinc-950 px-2 py-0.5 text-[10px] font-black text-white">
-                      Spotlight
+                      Exposed
                     </span>
                   </h2>
                   <p className="text-xs text-zinc-500 mt-0.5">
-                    The baristas, servers, street characters, and keepers who make this dot alive.
+                    the security uncles, fake crs, chill baristas &amp; main characters of this spot
                   </p>
                 </div>
               </div>
@@ -1077,7 +1077,7 @@ export function PlacePageView({
                       )}
                       <div className="min-w-0 flex-1">
                         <span className="inline-flex items-center rounded-md bg-zinc-100 px-2 py-0.5 text-[10px] font-black text-zinc-700 tracking-wider uppercase">
-                          Person Spotlight
+                          Exposed / Lore
                         </span>
                         <h3 className="text-base font-black text-zinc-950 mt-1 leading-snug">
                           {note.personName}
@@ -1102,10 +1102,10 @@ export function PlacePageView({
             <div className="flex items-center justify-between mb-4">
               <div>
                 <h2 className="text-xl font-bold tracking-tight text-zinc-950">
-                  {activeTab === "legit" ? "Verified On-Site Takes" : "What Locals Are Saying"}
+                  {activeTab === "legit" ? "Verified On-Site Rants" : "Raw Tea & Rants"}
                 </h2>
                 <p className="text-xs text-zinc-500 mt-0.5">
-                  Real unvarnished takes · reply like a Reddit thread
+                  unfiltered tea · reply like a groupchat
                 </p>
               </div>
               <span className="text-xs font-bold bg-zinc-200/70 text-zinc-800 px-2.5 py-1 rounded-full">
