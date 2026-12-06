@@ -3,7 +3,8 @@
 import Link from "next/link";
 import { useEffect, useState } from "react";
 import { ArrowLeft, Check, CircleUserRound, LogIn, LogOut, MapPin, Pencil, Star, ArrowUpRight, X } from "lucide-react";
-import type { NocapProfile } from "@/lib/nocap/community";
+import type { NocapEntityRole, NocapProfile } from "@/lib/nocap/community";
+import { getFlairBadgeStyle } from "@/lib/nocap/person-notes";
 import { createSupabaseBrowserClient, hasSupabaseBrowserConfig } from "@/lib/supabase/client";
 import { cn } from "@/lib/utils/cn";
 
@@ -29,6 +30,8 @@ type UserPersonNoteItem = {
   placeAddress: string;
   placeCategory: string;
   personName: string;
+  entityRole?: NocapEntityRole;
+  flairLabel?: string;
   description: string;
   photoUrl: string | null;
   createdAt: string;
@@ -392,8 +395,13 @@ export function NocapProfilePage() {
                     <div className="flex items-start justify-between gap-3">
                       <div className="min-w-0 flex-1">
                         <div className="flex items-center gap-2 flex-wrap">
-                          <span className="inline-flex items-center rounded-full bg-zinc-950 px-2 py-0.5 text-[10px] font-black text-white">
-                            Person Spotlight
+                          <span
+                            className={cn(
+                              "inline-flex items-center rounded-full px-2 py-0.5 text-[10px] font-black",
+                              pn.flairLabel ? getFlairBadgeStyle(pn.entityRole) : "bg-zinc-950 text-white"
+                            )}
+                          >
+                            {pn.flairLabel || "Exposed / Lore"}
                           </span>
                           <span className="font-bold text-sm text-zinc-900 group-hover:text-zinc-950 transition-colors">
                             {pn.placeName}

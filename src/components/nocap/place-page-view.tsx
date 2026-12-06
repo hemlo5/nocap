@@ -25,8 +25,13 @@ import {
   Send,
 } from "lucide-react";
 import type { UnifiedPlace } from "@/lib/nocap/place-lookup";
-import type { NocapPersonNote, NocapReview } from "@/lib/nocap/community";
+import type { NocapEntityRole, NocapPersonNote, NocapReview } from "@/lib/nocap/community";
 import type { NocapPlace } from "@/lib/nocap/places";
+import {
+  ENTITY_ROLE_META_MAP,
+  NOCAP_ENTITY_ROLES,
+  getFlairBadgeStyle,
+} from "@/lib/nocap/person-notes";
 import { uploadImageFile } from "@/lib/nocap/image-helper";
 import { createSupabaseBrowserClient, hasSupabaseBrowserConfig } from "@/lib/supabase/client";
 import { cn } from "@/lib/utils/cn";
@@ -123,12 +128,15 @@ export function PlacePageView({
 
   // Person note composer state
   const [personName, setPersonName] = useState("");
+  const [personEntityRole, setPersonEntityRole] = useState<NocapEntityRole>("person");
+  const [personCustomFlair, setPersonCustomFlair] = useState("");
   const [personDescription, setPersonDescription] = useState("");
   const [personPhotoUrl, setPersonPhotoUrl] = useState<string | null>(null);
   const [personPhotoUploading, setPersonPhotoUploading] = useState(false);
   const [personSubmitting, setPersonSubmitting] = useState(false);
   const [personError, setPersonError] = useState<string | null>(null);
   const [personSuccess, setPersonSuccess] = useState(false);
+  const [personFlairFilter, setPersonFlairFilter] = useState<string>("all");
 
   const reviewFileInputRef = useRef<HTMLInputElement>(null);
   const personFileInputRef = useRef<HTMLInputElement>(null);
@@ -391,11 +399,15 @@ export function PlacePageView({
   async function handlePersonSubmit(e: React.FormEvent) {
     e.preventDefault();
     if (!personName.trim() || personName.trim().length < 2) {
-      setPersonError("Please enter the person's name.");
+      setPersonError("Please enter who we exposing (at least 2 letters).");
+      return;
+    }
+    if (personEntityRole === "custom" && (!personCustomFlair.trim() || personCustomFlair.trim().length < 2)) {
+      setPersonError("Please enter a short custom flair (e.g. Landlord, Broker, HOD).");
       return;
     }
     if (!personDescription.trim() || personDescription.trim().length < 3) {
-      setPersonError("Please provide a note or story about them.");
+      setPersonError("Please spill the tea / rant about them.");
       return;
     }
 
@@ -405,6 +417,8 @@ export function PlacePageView({
     try {
       const payload: Record<string, unknown> = {
         personName: personName.trim(),
+        entityRole: personEntityRole,
+        customFlair: personEntityRole === "custom" ? personCustomFlair.trim() : undefined,
         description: personDescription.trim(),
         photoUrl: personPhotoUrl,
       };
@@ -426,19 +440,21 @@ export function PlacePageView({
 
       const data = await res.json();
       if (!res.ok) {
-        throw new Error(data.error || "Could not note person.");
+        throw new Error(data.error || "Could not expose person.");
       }
 
       const newNote: NocapPersonNote = data.personNote;
       setPersonNotes((prev) => [newNote, ...prev.filter((n) => n.id !== newNote.id)]);
       setPersonName("");
+      setPersonEntityRole("person");
+      setPersonCustomFlair("");
       setPersonDescription("");
       setPersonPhotoUrl(null);
       setPersonSuccess(true);
       setTimeout(() => setPersonSuccess(false), 5000);
       setComposerOpen(false);
     } catch (err: any) {
-      setPersonError(err?.message || "Failed to note person. Try again.");
+      setPersonError(err?.message || "Failed to expose person. Try again.");
     } finally {
       setPersonSubmitting(false);
     }
@@ -458,10 +474,21 @@ export function PlacePageView({
     return reviews;
   }, [reviews, activeTab]);
 
+  const availableFlairs = useMemo(() => {
+    const flairs = new Set<string>();
+    for (const n of personNotes) {
+      if (n.flairLabel) flairs.add(n.flairLabel);
+    }
+    return Array.from(flairs);
+  }, [personNotes]);
+
   const filteredPersonNotes = useMemo(() => {
     if (activeTab === "reviews" || activeTab === "legit") return [];
-    return personNotes;
-  }, [personNotes, activeTab]);
+    if (personFlairFilter === "all") return personNotes;
+    return personNotes.filter((n) => (n.flairLabel || "Exposed / Lore") === personFlairFilter);
+  }, [personNotes, activeTab, personFlairFilter]);
+
+  const activeRoleMeta = ENTITY_ROLE_META_MAP[personEntityRole];
 
   return (
     <div className={cn("flex flex-col bg-[#F6F5F2] text-zinc-950 antialiased", !isDrawerMode && "min-h-screen")}>
@@ -879,6 +906,49 @@ export function PlacePageView({
                 </form>
               ) : (
                 <form onSubmit={handlePersonSubmit} className="space-y-4">
+                  {/* Flair Selector */}
+                  <div>
+                    <label className="block text-xs font-black uppercase tracking-wider text-zinc-700 mb-2">
+                      Flair this person (who are they?)
+                    </label>
+                    <div className="flex flex-wrap gap-1.5">
+                      {NOCAP_ENTITY_ROLES.map((role) => {
+                        const active = personEntityRole === role.id;
+                        return (
+                          <button
+                            key={role.id}
+                            type="button"
+                            onClick={() => setPersonEntityRole(role.id)}
+                            className={cn(
+                              "rounded-full px-3 py-1.5 text-[11px] font-bold transition-all border",
+                              active
+                                ? "bg-zinc-950 text-white border-zinc-950 shadow-2xs"
+                                : "bg-zinc-50 text-zinc-700 border-zinc-200 hover:bg-zinc-100"
+                            )}
+                          >
+                            {role.label}
+                          </button>
+                        );
+                      })}
+                    </div>
+                  </div>
+
+                  {personEntityRole === "custom" && (
+                    <div>
+                      <label className="block text-xs font-black uppercase tracking-wider text-zinc-700 mb-2">
+                        Custom Flair Tag
+                      </label>
+                      <input
+                        type="text"
+                        value={personCustomFlair}
+                        onChange={(e) => setPersonCustomFlair(e.target.value)}
+                        maxLength={24}
+                        placeholder="e.g. Landlord, Broker, HOD, Warden, HR..."
+                        className="w-full rounded-2xl border border-zinc-200 bg-zinc-50 p-3 text-sm text-zinc-900 placeholder:text-zinc-400 focus:border-zinc-950 focus:bg-white focus:outline-hidden transition-all"
+                      />
+                    </div>
+                  )}
+
                   <div>
                     <label className="block text-xs font-black uppercase tracking-wider text-zinc-700 mb-2">
                       Who we exposing? (Name / Nickname)
@@ -887,7 +957,8 @@ export function PlacePageView({
                       type="text"
                       value={personName}
                       onChange={(e) => setPersonName(e.target.value)}
-                      placeholder="e.g. gate 2 security uncle, chetan 2nd yr bba, canteen anna"
+                      maxLength={76}
+                      placeholder={activeRoleMeta.namePlaceholder}
                       className="w-full rounded-2xl border border-zinc-200 bg-zinc-50 p-3.5 text-sm text-zinc-900 placeholder:text-zinc-400 focus:border-zinc-950 focus:bg-white focus:outline-hidden transition-all"
                     />
                   </div>
@@ -900,7 +971,7 @@ export function PlacePageView({
                       value={personDescription}
                       onChange={(e) => setPersonDescription(e.target.value)}
                       rows={3}
-                      placeholder="spill everything... what did they do why is everyone mad or why are they iconic here"
+                      placeholder={activeRoleMeta.descPlaceholder}
                       className="w-full rounded-2xl border border-zinc-200 bg-zinc-50 p-4 text-sm text-zinc-900 placeholder:text-zinc-400 focus:border-zinc-950 focus:bg-white focus:outline-hidden transition-all"
                     />
                   </div>
@@ -1034,9 +1105,9 @@ export function PlacePageView({
           </div>
 
           {/* People Section (When Tab includes people) */}
-          {filteredPersonNotes.length > 0 && (
+          {(filteredPersonNotes.length > 0 || (personNotes.length > 0 && activeTab !== "reviews" && activeTab !== "legit")) && (
             <section className="mt-8">
-              <div className="flex items-center justify-between mb-4">
+              <div className="flex flex-wrap items-center justify-between gap-3 mb-4">
                 <div>
                   <h2 className="text-xl font-bold tracking-tight text-zinc-950 flex items-center gap-2">
                     <span>People Getting Exposed / Lore at {place.name}</span>
@@ -1045,9 +1116,41 @@ export function PlacePageView({
                     </span>
                   </h2>
                   <p className="text-xs text-zinc-500 mt-0.5">
-                    the security uncles, fake crs, chill baristas &amp; main characters of this spot
+                    builders, contractors, politicians, govt babus, founders &amp; main characters behind this spot
                   </p>
                 </div>
+
+                {availableFlairs.length > 0 && (
+                  <div className="flex flex-wrap items-center gap-1.5">
+                    <button
+                      type="button"
+                      onClick={() => setPersonFlairFilter("all")}
+                      className={cn(
+                        "rounded-full px-2.5 py-1 text-[10px] font-bold transition-colors border",
+                        personFlairFilter === "all"
+                          ? "bg-zinc-950 text-white border-zinc-950"
+                          : "bg-white text-zinc-600 border-zinc-200 hover:bg-zinc-100"
+                      )}
+                    >
+                      All ({personNotes.length})
+                    </button>
+                    {availableFlairs.map((flair) => (
+                      <button
+                        key={flair}
+                        type="button"
+                        onClick={() => setPersonFlairFilter(flair)}
+                        className={cn(
+                          "rounded-full px-2.5 py-1 text-[10px] font-bold transition-colors border",
+                          personFlairFilter === flair
+                            ? "bg-zinc-950 text-white border-zinc-950"
+                            : "bg-white text-zinc-600 border-zinc-200 hover:bg-zinc-100"
+                        )}
+                      >
+                        {flair}
+                      </button>
+                    ))}
+                  </div>
+                )}
               </div>
 
               <div className="grid gap-4 sm:grid-cols-2">
@@ -1076,8 +1179,13 @@ export function PlacePageView({
                         </div>
                       )}
                       <div className="min-w-0 flex-1">
-                        <span className="inline-flex items-center rounded-md bg-zinc-100 px-2 py-0.5 text-[10px] font-black text-zinc-700 tracking-wider uppercase">
-                          Exposed / Lore
+                        <span
+                          className={cn(
+                            "inline-flex items-center rounded-md px-2 py-0.5 text-[10px] font-black tracking-wider uppercase",
+                            getFlairBadgeStyle(note.entityRole)
+                          )}
+                        >
+                          {note.flairLabel || "Exposed / Lore"}
                         </span>
                         <h3 className="text-base font-black text-zinc-950 mt-1 leading-snug">
                           {note.personName}

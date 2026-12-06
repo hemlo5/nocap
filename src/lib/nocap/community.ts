@@ -21,11 +21,23 @@ export type NocapReview = {
   updatedAt: string;
 };
 
+export type NocapEntityRole =
+  | "person"
+  | "builder"
+  | "contractor"
+  | "politician"
+  | "govt_official"
+  | "founder"
+  | "colleague"
+  | "custom";
+
 export type NocapPersonNote = {
   id: string;
   placeId: string;
   profile: NocapProfile;
   personName: string;
+  entityRole?: NocapEntityRole;
+  flairLabel?: string;
   description: string;
   photoUrl: string | null;
   createdAt: string;

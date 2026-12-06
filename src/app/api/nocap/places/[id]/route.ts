@@ -1,6 +1,6 @@
 import { findNocapPlace } from "@/lib/nocap/places";
 import { getArchivedPlaceReviews } from "@/lib/nocap/local-evidence";
-import { getArchivedPersonNotes, memoryPersonNotesStore } from "@/lib/nocap/person-notes";
+import { getArchivedPersonNotes, memoryPersonNotesStore, toPersonNoteRow } from "@/lib/nocap/person-notes";
 import { createAdminClient, isSupabaseConfigured } from "@/lib/supabase/server";
 import type { NocapPersonNote, NocapReview } from "@/lib/nocap/community";
 
@@ -43,7 +43,7 @@ export async function GET(_request: Request, context: RouteContext<"/api/nocap/p
         .select("id, place_id, person_name, description, photo_url, created_at, updated_at, nocap_profiles!inner(id, display_name, avatar_url, bio)")
         .in("place_id", targetPlaceIds)
         .order("created_at", { ascending: false });
-      if (Array.isArray(pData)) personNotes = pData.map(toPersonNote);
+      if (Array.isArray(pData)) personNotes = pData.map(toPersonNoteRow);
     } catch {}
 
     return Response.json({
@@ -103,7 +103,7 @@ export async function GET(_request: Request, context: RouteContext<"/api/nocap/p
       .eq("place_id", id)
       .order("created_at", { ascending: false });
     if (!pErr && Array.isArray(pData)) {
-      personNotes = pData.map(toPersonNote);
+      personNotes = pData.map(toPersonNoteRow);
     }
   } catch {
     // Ignore
@@ -137,22 +137,5 @@ function toReview(review: Record<string, unknown>): NocapReview {
     createdAt: String(review.created_at),
     updatedAt: String(review.updated_at),
     profile: { id: profile.id, displayName: profile.display_name || "Anonymous", avatarUrl: profile.avatar_url, bio: profile.bio },
-  };
-}
-
-function toPersonNote(row: Record<string, unknown>): NocapPersonNote {
-  const rawProfile = row.nocap_profiles;
-  const profile = (Array.isArray(rawProfile) ? rawProfile[0] : rawProfile) as
-    | { id: string; display_name: string; avatar_url: string | null; bio: string | null }
-    | undefined;
-  return {
-    id: String(row.id),
-    placeId: String(row.place_id),
-    personName: String(row.person_name),
-    description: String(row.description),
-    photoUrl: row.photo_url ? String(row.photo_url) : null,
-    createdAt: String(row.created_at),
-    updatedAt: String(row.updated_at),
-    profile: { id: profile?.id || "anon", displayName: profile?.display_name || "Anonymous", avatarUrl: profile?.avatar_url || null, bio: profile?.bio || null },
   };
 }

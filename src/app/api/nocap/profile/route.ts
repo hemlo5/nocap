@@ -1,7 +1,7 @@
 import { createAdminClient, getGoogleUser, isSupabaseConfigured } from "@/lib/supabase/server";
 import type { NocapProfile } from "@/lib/nocap/community";
 import { findNocapPlace } from "@/lib/nocap/places";
-import { memoryPersonNotesStore } from "@/lib/nocap/person-notes";
+import { decodePersonNameAndFlair, memoryPersonNotesStore } from "@/lib/nocap/person-notes";
 
 export async function GET(request: Request) {
   const user = await getUserOrResponse(request);
@@ -130,19 +130,26 @@ export async function GET(request: Request) {
   });
 
   const rawPersonNotes = [
-    ...personNotesData.map((pn) => ({
-      id: String(pn.id),
-      placeId: String(pn.place_id),
-      personName: String(pn.person_name),
-      description: String(pn.description),
-      photoUrl: pn.photo_url ? String(pn.photo_url) : null,
-      createdAt: String(pn.created_at),
-      updatedAt: String(pn.updated_at),
-    })),
+    ...personNotesData.map((pn) => {
+      const decoded = decodePersonNameAndFlair(String(pn.person_name));
+      return {
+        id: String(pn.id),
+        placeId: String(pn.place_id),
+        personName: decoded.personName,
+        entityRole: decoded.entityRole,
+        flairLabel: decoded.flairLabel,
+        description: String(pn.description),
+        photoUrl: pn.photo_url ? String(pn.photo_url) : null,
+        createdAt: String(pn.created_at),
+        updatedAt: String(pn.updated_at),
+      };
+    }),
     ...inMemory.map((pn) => ({
       id: String(pn.id),
       placeId: String(pn.placeId),
       personName: String(pn.personName),
+      entityRole: pn.entityRole,
+      flairLabel: pn.flairLabel,
       description: String(pn.description),
       photoUrl: pn.photoUrl ? String(pn.photoUrl) : null,
       createdAt: String(pn.createdAt),
@@ -157,6 +164,8 @@ export async function GET(request: Request) {
     placeAddress: string;
     placeCategory: string;
     personName: string;
+    entityRole?: string;
+    flairLabel?: string;
     description: string;
     photoUrl: string | null;
     createdAt: string;

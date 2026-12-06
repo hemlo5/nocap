@@ -4,8 +4,12 @@ import { createAdminClient, getGoogleUser, isSupabaseConfigured } from "@/lib/su
 import type { NocapPersonNote } from "@/lib/nocap/community";
 import {
   INITIAL_PERSON_NOTES,
+  encodePersonNameWithFlair,
   getArchivedPersonNotes,
   memoryPersonNotesStore,
+  normalizeEntityRole,
+  toPersonNoteRow,
+  ENTITY_ROLE_META_MAP,
 } from "@/lib/nocap/person-notes";
 
 export async function GET(request: NextRequest) {
@@ -24,7 +28,7 @@ export async function GET(request: NextRequest) {
           .order("created_at", { ascending: false });
 
         if (!error && Array.isArray(data)) {
-          const dbNotes: NocapPersonNote[] = data.map(toPersonNote);
+          const dbNotes: NocapPersonNote[] = data.map(toPersonNoteRow);
           const merged = [...memoryPersonNotesStore, ...dbNotes, ...archived];
           const unique = Array.from(new Map(merged.map((n) => [n.id, n])).values());
           return NextResponse.json({ personNotes: unique });
@@ -50,7 +54,7 @@ export async function GET(request: NextRequest) {
         .order("created_at", { ascending: false });
 
       if (!error && Array.isArray(data)) {
-        const dbNotes: NocapPersonNote[] = data.map(toPersonNote);
+        const dbNotes: NocapPersonNote[] = data.map(toPersonNoteRow);
         const inMemoryForPlace = memoryPersonNotesStore.filter((n) => n.placeId === placeId);
         const merged = [...inMemoryForPlace, ...dbNotes, ...archived];
         const unique = Array.from(new Map(merged.map((n) => [n.id, n])).values());
@@ -81,6 +85,8 @@ export async function POST(request: NextRequest) {
     const targetPlaceId = placeId || (userPlaceId ? `user:${userPlaceId}` : "");
 
     const personName = typeof body.personName === "string" ? body.personName.trim() : "";
+    const entityRole = normalizeEntityRole(body.entityRole);
+    const customFlair = typeof body.customFlair === "string" ? body.customFlair.trim() : "";
     const description = typeof body.description === "string" ? body.description.trim() : "";
     const photoUrl = typeof body.photoUrl === "string" && body.photoUrl.trim() ? body.photoUrl.trim() : null;
 
@@ -88,12 +94,27 @@ export async function POST(request: NextRequest) {
       return NextResponse.json({ error: "Choose a place or dot from the map." }, { status: 400 });
     }
 
-    if (!personName || personName.length < 2 || personName.length > 100) {
+    if (entityRole === "custom" && (!customFlair || customFlair.length < 2)) {
       return NextResponse.json(
-        { error: "Please enter the person's name (2 to 100 characters)." },
+        { error: "Please enter a short custom flair (at least 2 characters)." },
         { status: 400 }
       );
     }
+
+    if (!personName || personName.length < 2 || personName.length > 76) {
+      return NextResponse.json(
+        { error: "Please enter the person's name (2 to 76 characters)." },
+        { status: 400 }
+      );
+    }
+
+    const encodedPersonName = encodePersonNameWithFlair(entityRole, personName, customFlair);
+    const resolvedFlairLabel =
+      entityRole === "person"
+        ? undefined
+        : entityRole === "custom"
+        ? customFlair.replace(/[\[\]]/g, "").trim().slice(0, 24)
+        : ENTITY_ROLE_META_MAP[entityRole].badgeText;
 
     if (!description || description.length < 3 || description.length > 1500) {
       return NextResponse.json(
@@ -138,7 +159,7 @@ export async function POST(request: NextRequest) {
           .insert({
             profile_id: user.id,
             place_id: targetPlaceId,
-            person_name: personName,
+            person_name: encodedPersonName,
             description,
             photo_url: photoUrl,
           })
@@ -146,7 +167,7 @@ export async function POST(request: NextRequest) {
           .single();
 
         if (!error && data) {
-          const newNote = toPersonNote(data);
+          const newNote = toPersonNoteRow(data);
           memoryPersonNotesStore.unshift(newNote);
           return NextResponse.json({ personNote: newNote });
         }
@@ -161,6 +182,8 @@ export async function POST(request: NextRequest) {
       placeId: targetPlaceId,
       profile: authorProfile,
       personName,
+      entityRole,
+      flairLabel: resolvedFlairLabel,
       description,
       photoUrl,
       createdAt: new Date().toISOString(),
@@ -173,27 +196,4 @@ export async function POST(request: NextRequest) {
     console.error("[PersonNotes API POST] Error:", err);
     return NextResponse.json({ error: "Failed to create person note" }, { status: 500 });
   }
-}
-
-function toPersonNote(row: Record<string, unknown>): NocapPersonNote {
-  const rawProfile = row.nocap_profiles;
-  const profile = (Array.isArray(rawProfile) ? rawProfile[0] : rawProfile) as
-    | { id: string; display_name: string; avatar_url: string | null; bio: string | null }
-    | undefined;
-
-  return {
-    id: String(row.id),
-    placeId: String(row.place_id),
-    personName: String(row.person_name),
-    description: String(row.description),
-    photoUrl: row.photo_url ? String(row.photo_url) : null,
-    createdAt: String(row.created_at),
-    updatedAt: String(row.updated_at),
-    profile: {
-      id: profile?.id || "anon",
-      displayName: profile?.display_name || "Anonymous",
-      avatarUrl: profile?.avatar_url || null,
-      bio: profile?.bio || null,
-    },
-  };
 }

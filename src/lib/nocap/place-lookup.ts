@@ -8,7 +8,7 @@ import {
   categoryDetails,
 } from "@/lib/nocap/places";
 import { getArchivedPlaceReviews } from "@/lib/nocap/local-evidence";
-import { getArchivedPersonNotes, memoryPersonNotesStore } from "@/lib/nocap/person-notes";
+import { getArchivedPersonNotes, memoryPersonNotesStore, toPersonNoteRow } from "@/lib/nocap/person-notes";
 import type { NocapPersonNote, NocapReview, NocapProfile } from "@/lib/nocap/community";
 
 export type UnifiedPlace = {
@@ -235,7 +235,7 @@ export async function fetchPlaceReviewsAndNotes(place: UnifiedPlace): Promise<{
           .limit(50);
 
         if (!error && Array.isArray(data)) {
-          dbPersonNotes = data.map(toPersonNote);
+          dbPersonNotes = data.map(toPersonNoteRow);
         }
       } catch (err) {
         console.error("[NoCap] Error querying person notes:", err);
@@ -318,29 +318,6 @@ function toReview(review: Record<string, unknown>): NocapReview {
     profile: {
       id: p?.id ?? "anon",
       displayName: p?.display_name || "Bengaluru Local",
-      avatarUrl: p?.avatar_url ?? null,
-      bio: p?.bio ?? null,
-    },
-  };
-}
-
-function toPersonNote(row: Record<string, unknown>): NocapPersonNote {
-  const profileRaw = row.nocap_profiles;
-  const p = (Array.isArray(profileRaw) ? profileRaw[0] : profileRaw) as
-    | { id: string; display_name: string; avatar_url: string | null; bio: string | null }
-    | undefined;
-
-  return {
-    id: String(row.id),
-    placeId: String(row.place_id),
-    personName: String(row.person_name ?? "Local Legend"),
-    description: String(row.description ?? ""),
-    photoUrl: row.photo_url ? String(row.photo_url) : null,
-    createdAt: String(row.created_at ?? new Date().toISOString()),
-    updatedAt: String(row.updated_at ?? new Date().toISOString()),
-    profile: {
-      id: p?.id ?? "anon",
-      displayName: p?.display_name || "Local Scout",
       avatarUrl: p?.avatar_url ?? null,
       bio: p?.bio ?? null,
     },

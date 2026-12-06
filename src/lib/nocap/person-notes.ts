@@ -1,4 +1,212 @@
-import type { NocapPersonNote } from "./community";
+import type { NocapEntityRole, NocapPersonNote } from "./community";
+
+export type EntityRoleMeta = {
+  id: NocapEntityRole;
+  label: string;
+  badgeText: string;
+  namePlaceholder: string;
+  descPlaceholder: string;
+};
+
+export const NOCAP_ENTITY_ROLES: EntityRoleMeta[] = [
+  {
+    id: "person",
+    label: "Local / Anyone",
+    badgeText: "Exposed / Lore",
+    namePlaceholder: "e.g. gate 2 security uncle, chetan 2nd yr bba, canteen anna",
+    descPlaceholder: "spill everything... what did they do why is everyone mad or why are they iconic",
+  },
+  {
+    id: "builder",
+    label: "Builder",
+    badgeText: "Builder",
+    namePlaceholder: "e.g. Prestige, Sobha, local flat builder, shell LLP...",
+    descPlaceholder: "delayed possession, basement flooding, fake OC, crumbling plaster, RERA scam...",
+  },
+  {
+    id: "contractor",
+    label: "Contractor",
+    badgeText: "Contractor",
+    namePlaceholder: "e.g. BBMP Ward contractor, BWSSB road paver, hostel contractor...",
+    descPlaceholder: "dug up road twice in a week, cheap tar, pothole patched with mud, zero safety...",
+  },
+  {
+    id: "politician",
+    label: "Politician",
+    badgeText: "Politician",
+    namePlaceholder: "e.g. Ward corporator, local MLA, benami owner...",
+    descPlaceholder: "commission cuts, encroachment backing, why this road is never fixed...",
+  },
+  {
+    id: "govt_official",
+    label: "Govt Official",
+    badgeText: "Govt Official",
+    namePlaceholder: "e.g. BBMP engineer, BDA officer, traffic SI, RTO babu...",
+    descPlaceholder: "bribe rate, file stuck for months, inspection drama, zero accountability...",
+  },
+  {
+    id: "founder",
+    label: "Founder / Co-Founder",
+    badgeText: "Founder / Co-Founder",
+    namePlaceholder: "e.g. CEO / Co-founder name, startup bro...",
+    descPlaceholder: "toxic culture, unpaid salaries, fake hustle gyan, lays off after funding...",
+  },
+  {
+    id: "colleague",
+    label: "Colleague / Boss",
+    badgeText: "Colleague / Boss",
+    namePlaceholder: "e.g. Engineering manager, HR, team lead, senior...",
+    descPlaceholder: "credit stealer, micro-manager, 10pm slack pings, office politics...",
+  },
+  {
+    id: "custom",
+    label: "+ Custom Flair",
+    badgeText: "Custom",
+    namePlaceholder: "e.g. Landlord, HOD, Broker, Club President...",
+    descPlaceholder: "drop the receipts and full tea...",
+  },
+];
+
+export const ENTITY_ROLE_META_MAP: Record<NocapEntityRole, EntityRoleMeta> = Object.fromEntries(
+  NOCAP_ENTITY_ROLES.map((item) => [item.id, item])
+) as Record<NocapEntityRole, EntityRoleMeta>;
+
+export function normalizeEntityRole(input: unknown): NocapEntityRole {
+  if (
+    input === "person" ||
+    input === "builder" ||
+    input === "contractor" ||
+    input === "politician" ||
+    input === "govt_official" ||
+    input === "founder" ||
+    input === "colleague" ||
+    input === "custom"
+  ) {
+    return input;
+  }
+  return "person";
+}
+
+const FLAIR_PREFIX_REGEX = /^\[FLAIR:([^\]]{1,30})\]\s*(.*)$/i;
+const LEGACY_ROLE_REGEX = /^\[(BUILDER|CONTRACTOR|POLITICIAN)\]\s*(.*)$/i;
+
+function matchFlairTextToRole(label: string): NocapEntityRole {
+  const lower = label.trim().toLowerCase();
+  if (lower === "builder") return "builder";
+  if (lower === "contractor") return "contractor";
+  if (lower === "politician") return "politician";
+  if (lower === "govt official") return "govt_official";
+  if (lower === "founder" || lower === "founder / co-founder" || lower === "co-founder") return "founder";
+  if (lower === "colleague" || lower === "colleague / boss") return "colleague";
+  return "custom";
+}
+
+export function encodePersonNameWithFlair(
+  role: NocapEntityRole,
+  rawName: string,
+  customFlair?: string
+): string {
+  const cleanName = rawName
+    .trim()
+    .replace(FLAIR_PREFIX_REGEX, "$2")
+    .replace(LEGACY_ROLE_REGEX, "$2")
+    .trim();
+
+  if (role === "person") {
+    return cleanName.slice(0, 100);
+  }
+
+  const rawFlair =
+    role === "custom"
+      ? (customFlair ?? "").replace(/[\[\]]/g, "").trim().slice(0, 24)
+      : ENTITY_ROLE_META_MAP[role].badgeText;
+
+  if (!rawFlair) {
+    return cleanName.slice(0, 100);
+  }
+
+  const prefix = `[FLAIR:${rawFlair}] `;
+  return `${prefix}${cleanName}`.slice(0, 100);
+}
+
+export function decodePersonNameAndFlair(raw: string): {
+  personName: string;
+  entityRole: NocapEntityRole;
+  flairLabel?: string;
+} {
+  const trimmed = raw.trim();
+  const flairMatch = trimmed.match(FLAIR_PREFIX_REGEX);
+  if (flairMatch) {
+    const label = flairMatch[1].trim();
+    return {
+      entityRole: matchFlairTextToRole(label),
+      flairLabel: label,
+      personName: flairMatch[2].trim() || trimmed,
+    };
+  }
+  const legacyMatch = trimmed.match(LEGACY_ROLE_REGEX);
+  if (legacyMatch) {
+    const role = legacyMatch[1].toLowerCase() as NocapEntityRole;
+    return {
+      entityRole: role,
+      flairLabel: ENTITY_ROLE_META_MAP[role]?.badgeText ?? legacyMatch[1],
+      personName: legacyMatch[2].trim() || trimmed,
+    };
+  }
+  return {
+    entityRole: "person",
+    personName: trimmed,
+  };
+}
+
+export function getFlairBadgeStyle(role?: NocapEntityRole): string {
+  switch (role) {
+    case "builder":
+      return "bg-amber-950 text-amber-200 border border-amber-700/60";
+    case "contractor":
+      return "bg-orange-950 text-orange-200 border border-orange-700/60";
+    case "politician":
+      return "bg-rose-950 text-rose-200 border border-rose-700/60";
+    case "govt_official":
+      return "bg-red-950 text-red-200 border border-red-700/60";
+    case "founder":
+      return "bg-indigo-950 text-indigo-200 border border-indigo-700/60";
+    case "colleague":
+      return "bg-sky-950 text-sky-200 border border-sky-700/60";
+    case "custom":
+      return "bg-purple-950 text-purple-200 border border-purple-700/60";
+    default:
+      return "bg-zinc-100 text-zinc-700 border border-zinc-200";
+  }
+}
+
+export function toPersonNoteRow(row: Record<string, unknown>): NocapPersonNote {
+  const rawProfile = row.nocap_profiles;
+  const profile = (Array.isArray(rawProfile) ? rawProfile[0] : rawProfile) as
+    | { id: string; display_name: string; avatar_url: string | null; bio: string | null }
+    | undefined;
+  const { personName, entityRole, flairLabel } = decodePersonNameAndFlair(
+    String(row.person_name ?? "Local Legend")
+  );
+
+  return {
+    id: String(row.id),
+    placeId: String(row.place_id),
+    personName,
+    entityRole,
+    flairLabel,
+    description: String(row.description ?? ""),
+    photoUrl: row.photo_url ? String(row.photo_url) : null,
+    createdAt: String(row.created_at ?? new Date().toISOString()),
+    updatedAt: String(row.updated_at ?? new Date().toISOString()),
+    profile: {
+      id: profile?.id || "anon",
+      displayName: profile?.display_name || "Local Scout",
+      avatarUrl: profile?.avatar_url || null,
+      bio: profile?.bio || null,
+    },
+  };
+}
 
 export const INITIAL_PERSON_NOTES: NocapPersonNote[] = [
   {
